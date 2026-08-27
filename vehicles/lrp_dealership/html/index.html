@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Concesionario</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    html, body {
+        width: 100%; height: 100%;
+        background: transparent;
+        overflow: hidden;
+    }
+    body { display: none; }
+    body.activo { display: block; }
+
+    #topbar {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 20px 32px;
+        background: linear-gradient(to bottom, rgba(10,12,20,0.9), rgba(10,12,20,0));
+    }
+    #topbar h1 {
+        color: #f0c869; font-size: 24px; letter-spacing: 2px; text-transform: uppercase;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    #cerrar {
+        width: 40px; height: 40px; border-radius: 50%;
+        background: rgba(20,22,30,0.75); border: 1px solid rgba(255,255,255,0.15);
+        color: #eee; font-size: 18px; cursor: pointer; line-height: 1;
+        display: flex; align-items: center; justify-content: center;
+    }
+    #cerrar:hover { background: rgba(180,40,40,0.85); }
+
+    /* Grilla lateral de autos */
+    #sidebar {
+        position: absolute; top: 88px; bottom: 24px; left: 24px;
+        width: 300px;
+        background: rgba(10,12,20,0.72);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        backdrop-filter: blur(6px);
+        display: flex; flex-direction: column;
+        overflow: hidden;
+    }
+    #categorias {
+        display: flex; flex-wrap: wrap; gap: 6px;
+        padding: 12px 14px 0;
+    }
+    .categoria-pill {
+        padding: 5px 10px; border-radius: 20px;
+        font-size: 11px; font-weight: 600; letter-spacing: 0.2px;
+        color: rgba(255,255,255,0.65);
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        cursor: pointer; white-space: nowrap;
+        transition: background .12s, border-color .12s, color .12s;
+    }
+    .categoria-pill:hover { background: rgba(255,255,255,0.1); }
+    .categoria-pill.activa {
+        background: rgba(240,200,105,0.18);
+        border-color: #f0c869; color: #f0c869;
+    }
+
+    #buscador {
+        padding: 12px 14px 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #buscador input {
+        width: 100%; padding: 9px 12px; border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06);
+        color: #fff; font-size: 13px; outline: none;
+    }
+    #buscador input::placeholder { color: rgba(255,255,255,0.4); }
+    #buscador input:focus { border-color: #f0c869; }
+
+    #lista { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    #lista::-webkit-scrollbar { width: 6px; }
+    #lista::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    .tarjeta {
+        display: flex; align-items: center; gap: 12px;
+        padding: 10px 12px; border-radius: 9px; cursor: pointer;
+        border: 1px solid transparent;
+        background: rgba(255,255,255,0.03);
+        transition: background .12s, border-color .12s;
+    }
+    .tarjeta:hover { background: rgba(255,255,255,0.08); }
+    .tarjeta.seleccionada {
+        background: rgba(240,200,105,0.14);
+        border-color: rgba(240,200,105,0.5);
+    }
+    .tarjeta-icono {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 8px;
+        background: rgba(255,255,255,0.06);
+        display: flex; align-items: center; justify-content: center;
+        color: #f0c869; overflow: hidden;
+    }
+    .tarjeta-icono svg { width: 24px; height: 24px; }
+    .tarjeta-icono img { width: 100%; height: 100%; object-fit: contain; }
+    .tarjeta-info { min-width: 0; flex: 1; }
+    .tarjeta-nombre {
+        color: #fff; font-size: 13.5px; font-weight: 600;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tarjeta-precio { color: #7ee787; font-size: 12px; margin-top: 2px; font-weight: 600; }
+
+    /* Panel inferior: detalle del auto seleccionado */
+    #panel {
+        position: absolute; left: 348px; right: 24px; bottom: 24px;
+        background: rgba(12,14,22,0.82);
+        border: 1px solid rgba(240,200,105,0.35);
+        border-radius: 12px;
+        padding: 20px 28px;
+        backdrop-filter: blur(6px);
+        display: flex; align-items: center; gap: 28px;
+    }
+    #panel-imagen {
+        flex: 0 0 auto; width: 130px; height: 90px; border-radius: 8px;
+        background: rgba(255,255,255,0.05);
+        display: flex; align-items: center; justify-content: center;
+        color: #f0c869; overflow: hidden;
+    }
+    #panel-imagen svg { width: 44px; height: 44px; }
+    #panel-imagen img { width: 100%; height: 100%; object-fit: contain; }
+    #panel-info { flex: 0 0 auto; min-width: 200px; }
+    #nombre { color: #fff; font-size: 22px; font-weight: 700; }
+    #precio { color: #7ee787; font-size: 18px; margin-top: 2px; font-weight: 600; }
+
+    #stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+    .stat-fila { display: flex; flex-direction: column; gap: 4px; }
+    .stat-label { color: #c9c9c9; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    .stat-barra-fondo { width: 100%; height: 6px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .stat-barra-relleno {
+        height: 100%; border-radius: 4px;
+        background: linear-gradient(to right, #f0c869, #f0a336);
+        transition: width .25s ease;
+    }
+
+    #acciones { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; min-width: 190px; }
+
+    #colores-label { color: #c9c9c9; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    #colores { display: flex; gap: 8px; margin-bottom: 4px; }
+    .color-swatch {
+        width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+        border: 2px solid rgba(255,255,255,0.25);
+        transition: border-color .12s, transform .12s;
+    }
+    .color-swatch:hover { transform: scale(1.1); }
+    .color-swatch.seleccionado { border-color: #f0c869; }
+    .btn-pago {
+        padding: 11px 16px; text-align: center; border-radius: 7px; cursor: pointer;
+        font-size: 13.5px; font-weight: 600; letter-spacing: 0.3px;
+        border: 1px solid rgba(255,255,255,0.15); color: #fff;
+        background: rgba(255,255,255,0.06);
+        white-space: nowrap;
+    }
+    .btn-pago:hover { background: rgba(240,200,105,0.25); border-color: #f0c869; }
+
+    #vacio { color: rgba(255,255,255,0.4); font-size: 13px; padding: 30px; text-align: center; }
+</style>
+</head>
+<body>
+    <div id="topbar">
+        <h1>Concesionario</h1>
+        <div id="cerrar">✕</div>
+    </div>
+
+    <div id="sidebar">
+        <div id="categorias"></div>
+        <div id="buscador">
+            <input type="text" id="buscar-input" placeholder="Buscar vehículo...">
+        </div>
+        <div id="lista"></div>
+    </div>
+
+    <div id="panel">
+        <div id="panel-imagen"></div>
+        <div id="panel-info">
+            <div id="nombre">--</div>
+            <div id="precio">$0</div>
+        </div>
+        <div id="stats">
+            <div class="stat-fila">
+                <div class="stat-label">Velocidad</div>
+                <div class="stat-barra-fondo"><div class="stat-barra-relleno" id="barra-velocidad" style="width:0%"></div></div>
+            </div>
+            <div class="stat-fila">
+                <div class="stat-label">Aceleración</div>
+                <div class="stat-barra-fondo"><div class="stat-barra-relleno" id="barra-aceleracion" style="width:0%"></div></div>
+            </div>
+            <div class="stat-fila">
+                <div class="stat-label">Frenado</div>
+                <div class="stat-barra-fondo"><div class="stat-barra-relleno" id="barra-frenado" style="width:0%"></div></div>
+            </div>
+            <div class="stat-fila">
+                <div class="stat-label">Manejo</div>
+                <div class="stat-barra-fondo"><div class="stat-barra-relleno" id="barra-manejo" style="width:0%"></div></div>
+            </div>
+        </div>
+        <div id="acciones">
+            <div id="colores-label">Color</div>
+            <div id="colores"></div>
+            <div class="btn-pago" id="pagar-efectivo">💵 Pagar en efectivo</div>
+            <div class="btn-pago" id="pagar-banco">🏦 Pagar con banco</div>
+        </div>
+    </div>
+
+<script>
+    let vehiculos = [];
+    let colores = [];
+    let indiceActual = 0;
+    let colorIndiceActual = 0;
+    let filtro = '';
+    let categoriaActual = 'todas';
+
+    const ICONO_AUTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l1.6-4.8A2 2 0 0 1 6.5 7h11a2 2 0 0 1 1.9 1.2L21 13"/><path d="M3 13h18v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="17" r="0"/><path d="M6 10h12"/></svg>`;
+
+    // Imagen real del auto si existe en img/<model>.png (pack de renders
+    // transparentes traído para 120 de los 142 modelos del catálogo) -- si
+    // el archivo no existe (los ~22 restantes, autos de DLCs muy recientes)
+    // o falla la carga, onerror reemplaza por el ícono genérico de siempre.
+    function imgVehiculo(model) {
+        return `<img src="img/${model}.png" alt="" onerror="this.parentElement.innerHTML = ICONO_AUTO">`;
+    }
+
+    function resourceName() {
+        return window.GetParentResourceName ? GetParentResourceName() : 'lrp_dealership';
+    }
+
+    function post(evento, datos) {
+        if (!window.GetParentResourceName) return Promise.resolve();
+        return fetch(`https://${resourceName()}/${evento}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: JSON.stringify(datos || {})
+        });
+    }
+
+    function listaFiltrada() {
+        let items = vehiculos;
+        if (categoriaActual !== 'todas') {
+            items = items.filter(v => v.categoria === categoriaActual);
+        }
+        if (filtro) {
+            const f = filtro.toLowerCase();
+            items = items.filter(v => v.label.toLowerCase().includes(f));
+        }
+        return items;
+    }
+
+    function renderCategorias() {
+        const cont = document.getElementById('categorias');
+        // .filter(Boolean) saca categoria='' / undefined -- autos "sin
+        // categoría" (ver Config.VehiculosPlaya) no arman su propia pestaña,
+        // solo aparecen bajo "Todas".
+        const cats = [...new Set(vehiculos.map(v => v.categoria).filter(Boolean))];
+        const todas = ['todas', ...cats];
+        cont.innerHTML = todas.map(c => {
+            const activa = c === categoriaActual ? 'activa' : '';
+            const label = c === 'todas' ? 'Todas' : c;
+            return `<div class="categoria-pill ${activa}" data-cat="${c}">${label}</div>`;
+        }).join('');
+
+        cont.querySelectorAll('.categoria-pill').forEach(el => {
+            el.addEventListener('click', () => cambiarCategoria(el.dataset.cat));
+        });
+    }
+
+    function cambiarCategoria(cat) {
+        if (cat === categoriaActual) return;
+        categoriaActual = cat;
+        renderCategorias();
+
+        // Si el auto que tenías seleccionado no está en la categoría nueva,
+        // se selecciona el primero de la lista filtrada (así el panel/vista
+        // previa siempre muestra algo de la categoría que acabás de abrir).
+        const items = listaFiltrada();
+        const actual = vehiculos[indiceActual];
+        if (items.length > 0 && !items.includes(actual)) {
+            seleccionar(vehiculos.indexOf(items[0]));
+            return;
+        }
+        renderLista();
+    }
+
+    function renderLista() {
+        const cont = document.getElementById('lista');
+        const items = listaFiltrada();
+        if (items.length === 0) {
+            cont.innerHTML = '<div id="vacio">Sin resultados</div>';
+            return;
+        }
+        cont.innerHTML = items.map(v => {
+            const idx = vehiculos.indexOf(v);
+            const sel = idx === indiceActual ? 'seleccionada' : '';
+            return `<div class="tarjeta ${sel}" data-idx="${idx}">
+                <div class="tarjeta-icono">${imgVehiculo(v.model)}</div>
+                <div class="tarjeta-info">
+                    <div class="tarjeta-nombre">${v.label}</div>
+                    <div class="tarjeta-precio">$${v.precio.toLocaleString('es-AR')}</div>
+                </div>
+            </div>`;
+        }).join('');
+
+        cont.querySelectorAll('.tarjeta').forEach(el => {
+            el.addEventListener('click', () => seleccionar(parseInt(el.dataset.idx, 10)));
+        });
+    }
+
+    function renderPanel() {
+        const v = vehiculos[indiceActual];
+        if (!v) {
+            // Concesionario sin stock -- limpia cualquier resto de un auto
+            // visto en la visita anterior (el DOM no se recrea entre
+            // aperturas, solo se le mandan datos nuevos con SendNUIMessage).
+            document.getElementById('panel-imagen').innerHTML = ICONO_AUTO;
+            document.getElementById('nombre').textContent = '--';
+            document.getElementById('precio').textContent = '$0';
+            ['velocidad', 'aceleracion', 'frenado', 'manejo'].forEach(k => {
+                document.getElementById('barra-' + k).style.width = '0%';
+            });
+            return;
+        }
+        document.getElementById('panel-imagen').innerHTML = imgVehiculo(v.model);
+        document.getElementById('nombre').textContent = v.label;
+        document.getElementById('precio').textContent = '$' + v.precio.toLocaleString('es-AR');
+        document.getElementById('barra-velocidad').style.width = v.stats.velocidad + '%';
+        document.getElementById('barra-aceleracion').style.width = v.stats.aceleracion + '%';
+        document.getElementById('barra-frenado').style.width = v.stats.frenado + '%';
+        document.getElementById('barra-manejo').style.width = v.stats.manejo + '%';
+    }
+
+    function seleccionar(idx) {
+        if (idx === indiceActual) return;
+        indiceActual = idx;
+        renderLista();
+        renderPanel();
+        post('cambiarVehiculo', { model: vehiculos[indiceActual].model });
+    }
+
+    function renderColores() {
+        const cont = document.getElementById('colores');
+        cont.innerHTML = colores.map(c => {
+            const sel = c.indice === colorIndiceActual ? 'seleccionado' : '';
+            return `<div class="color-swatch ${sel}" data-indice="${c.indice}" style="background:${c.hex}" title="${c.nombre}"></div>`;
+        }).join('');
+
+        cont.querySelectorAll('.color-swatch').forEach(el => {
+            el.addEventListener('click', () => seleccionarColor(parseInt(el.dataset.indice, 10)));
+        });
+    }
+
+    function seleccionarColor(indice) {
+        if (indice === colorIndiceActual) return;
+        colorIndiceActual = indice;
+        renderColores();
+        post('cambiarColor', { indice: colorIndiceActual });
+    }
+
+    function abrir(data) {
+        vehiculos = data.vehiculos;
+        colores = data.colores || [];
+        indiceActual = 0;
+        colorIndiceActual = colores.length > 0 ? colores[0].indice : 0;
+        filtro = '';
+        categoriaActual = 'todas';
+        document.getElementById('buscar-input').value = '';
+        document.body.classList.add('activo');
+        renderCategorias();
+        renderLista();
+        renderPanel();
+        renderColores();
+    }
+
+    function cerrarUI() {
+        document.body.classList.remove('activo');
+    }
+
+    window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (data.action === 'abrir') abrir(data);
+        else if (data.action === 'cerrar') cerrarUI();
+    });
+
+    document.getElementById('cerrar').addEventListener('click', () => {
+        post('cerrar');
+        cerrarUI();
+    });
+
+    document.getElementById('buscar-input').addEventListener('input', (e) => {
+        filtro = e.target.value;
+        renderLista();
+    });
+
+    document.getElementById('pagar-efectivo').addEventListener('click', () => {
+        if (!vehiculos[indiceActual]) return; // sin stock, no hay nada que comprar
+        post('comprar', { model: vehiculos[indiceActual].model, metodo: 'efectivo' });
+    });
+
+    document.getElementById('pagar-banco').addEventListener('click', () => {
+        if (!vehiculos[indiceActual]) return;
+        post('comprar', { model: vehiculos[indiceActual].model, metodo: 'banco' });
+    });
+
+    // NOTA: el índice de color NO se manda en el body de 'comprar' -- el
+    // cliente (client/main.lua) ya guarda colorSeleccionado por su cuenta
+    // via el callback 'cambiarColor' de arriba, y lo agrega él mismo al
+    // llamar a lib.callback('lrp_dealership:comprar', ...). Acá solo hace
+    // falta avisarle qué vehículo/método eligió.
+
+    document.addEventListener('keyup', (e) => {
+        if (e.key === 'Escape') {
+            post('cerrar');
+            cerrarUI();
+        }
+    });
+
+    // Modo de previsualización: si esto NO se está ejecutando dentro del
+    // NUI de FiveM (no existe GetParentResourceName), se carga con datos
+    // de prueba para poder revisar el diseño en un navegador normal antes
+    // de subirlo al servidor.
+    if (!window.GetParentResourceName) {
+        const catalogoPrueba = [
+            ['Comet SR', 'Autos Deportivos'], ['Coquette D10', 'Autos Deportivos'], ['Jester RR', 'Autos Deportivos'], ['Growler', 'Autos Deportivos'], ['Euros', 'Autos Deportivos'],
+            ['Vectre', 'Autos Sedans'], ['Tailgater S', 'Autos Sedans'], ['Cognoscenti Cabrio', 'Autos Sedans'], ['Schafter V12', 'Autos Sedans'],
+            ['Stinger', 'Autos Clasicos'], ['Virgo Classic Custom', 'Autos Clasicos'], ['Peyote Gasser', 'Autos Clasicos'],
+            ['Sandking XL', 'Camionetas 4X4'], ['Bodhi', 'Camionetas 4X4'], ['Kamacho', 'Camionetas 4X4'], ['Everon', 'Camionetas 4X4'],
+            ['Lectro', 'Motos'], ['Shotaro', 'Motos'], ['Nightblade', 'Motos'], ['Vindicator', 'Motos'], ['Hakuchou Drag', 'Motos'], ['Deathbike', 'Motos'], ['Carbon RS', 'Motos'], ['Diablous', 'Motos'], ['Powersurge', 'Motos'],
+        ];
+        const datosPrueba = catalogoPrueba.map(([label, categoria], i) => ({
+            model: 'demo' + i,
+            label,
+            categoria,
+            precio: 25000 + i * 4000,
+            stats: {
+                velocidad: Math.floor(Math.random() * 100),
+                aceleracion: Math.floor(Math.random() * 100),
+                frenado: Math.floor(Math.random() * 100),
+                manejo: Math.floor(Math.random() * 100),
+            }
+        }));
+        const coloresPrueba = [
+            { id: 'negro', nombre: 'Negro', indice: 0, hex: '#0d1116' },
+            { id: 'blanco', nombre: 'Blanco', indice: 111, hex: '#fffff6' },
+            { id: 'azul', nombre: 'Azul', indice: 73, hex: '#2354a1' },
+            { id: 'amarillo', nombre: 'Amarillo', indice: 89, hex: '#fbe212' },
+            { id: 'rojo', nombre: 'Rojo', indice: 27, hex: '#c00e1a' },
+        ];
+        abrir({ vehiculos: datosPrueba, colores: coloresPrueba });
+    }
+</script>
+</body>
+</html>

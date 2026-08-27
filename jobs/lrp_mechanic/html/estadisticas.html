@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Estadísticas del vehículo</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+        width: 100%; height: 100%;
+        background: transparent;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        overflow: hidden;
+    }
+    /* Panel pegado a la izquierda -- ox_lib dibuja su menú del lado
+       derecho (~430px), así que acá nunca se pisan. */
+    #panel {
+        position: absolute;
+        top: 12%;
+        left: 2%;
+        width: 300px;
+        background: rgba(15, 15, 18, 0.82);
+        border: 1px solid rgba(47, 174, 91, 0.45);
+        border-radius: 10px;
+        padding: 16px;
+        color: #e5e7eb;
+        display: none;
+    }
+    #panel.visible { display: block; }
+    #titulo {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        color: #ffffff;
+    }
+    .fila { margin-bottom: 12px; }
+    .fila:last-child { margin-bottom: 0; }
+    .fila-encabezado {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+    .fila-label { color: #cbd5e1; }
+    .fila-valor { color: #9ca3af; }
+    .barra-fondo {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .barra-relleno {
+        height: 100%;
+        background: linear-gradient(90deg, #2fae5b, #4ade80);
+        border-radius: 4px;
+        transition: width 0.25s ease;
+        width: 0%;
+    }
+</style>
+</head>
+<body>
+    <div id="panel">
+        <div id="titulo">📊 Estadísticas del vehículo</div>
+        <div class="fila">
+            <div class="fila-encabezado"><span class="fila-label">🚀 Velocidad</span><span class="fila-valor" id="velTexto">0%</span></div>
+            <div class="barra-fondo"><div class="barra-relleno" id="velBarra"></div></div>
+        </div>
+        <div class="fila">
+            <div class="fila-encabezado"><span class="fila-label">⚡ Aceleración</span><span class="fila-valor" id="accTexto">0%</span></div>
+            <div class="barra-fondo"><div class="barra-relleno" id="accBarra"></div></div>
+        </div>
+        <div class="fila">
+            <div class="fila-encabezado"><span class="fila-label">🛑 Frenado</span><span class="fila-valor" id="frenTexto">0%</span></div>
+            <div class="barra-fondo"><div class="barra-relleno" id="frenBarra"></div></div>
+        </div>
+        <div class="fila">
+            <div class="fila-encabezado"><span class="fila-label">🏁 Tracción</span><span class="fila-valor" id="tracTexto">0%</span></div>
+            <div class="barra-fondo"><div class="barra-relleno" id="tracBarra"></div></div>
+        </div>
+    </div>
+
+<script>
+    const panel = document.getElementById('panel');
+
+    function setFila(prefijo, porcentaje, extra) {
+        const p = Math.max(0, Math.min(100, Math.round(porcentaje)));
+        document.getElementById(prefijo + 'Barra').style.width = p + '%';
+        document.getElementById(prefijo + 'Texto').textContent = p + '%' + (extra || '');
+    }
+
+    window.addEventListener('message', (evento) => {
+        const datos = evento.data;
+
+        if (datos.accion === 'mostrar') {
+            panel.classList.add('visible');
+        } else if (datos.accion === 'ocultar') {
+            panel.classList.remove('visible');
+        } else if (datos.accion === 'actualizar') {
+            setFila('vel', datos.velocidad, '  (' + Math.round(datos.velocidadKmh) + ' km/h)');
+            setFila('acc', datos.aceleracion);
+            setFila('fren', datos.frenado);
+            setFila('trac', datos.traccion);
+        }
+    });
+</script>
+</body>
+</html>

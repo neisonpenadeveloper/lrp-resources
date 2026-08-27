@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    /* Página NUI de lrp_core -- transparente salvo las tarjetas de documentos.
+       (Antes esta página era un placeholder vacío con *{display:none}.) */
+    html, body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+        font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    /* Pila de documentos: costado derecho, tamaño chico pero legible */
+    #documentos {
+        position: fixed;
+        top: 18vh;
+        right: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 240px;
+        pointer-events: none;
+    }
+
+    .doc-card {
+        background: rgba(12, 14, 20, 0.88);
+        border-left: 3px solid #60a5fa;
+        border-radius: 8px;
+        padding: 8px 10px;
+        color: #e5e7eb;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        animation: entrar 0.25s ease-out;
+    }
+
+    .doc-card.saliendo { animation: salir 0.3s ease-in forwards; }
+
+    @keyframes entrar { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes salir  { to   { transform: translateX(30px); opacity: 0; } }
+
+    .doc-titulo {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        color: #fff;
+    }
+
+    .doc-fila {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        line-height: 1.5;
+    }
+
+    .doc-fila .etiqueta { color: #9ca3af; white-space: nowrap; }
+    .doc-fila .valor    { color: #f3f4f6; font-weight: 600; text-align: right; }
+</style>
+</head>
+<body>
+<div id="documentos"></div>
+<script>
+    const contenedor = document.getElementById('documentos');
+    const MAX_TARJETAS = 6;
+    const DURACION_MS  = 20000;
+
+    function quitarTarjeta(card) {
+        if (!card.isConnected) return;
+        card.classList.add('saliendo');
+        setTimeout(() => card.remove(), 300);
+    }
+
+    window.addEventListener('message', (e) => {
+        const data = e.data;
+        if (!data || data.action !== 'mostrarDocumento' || !data.doc) return;
+
+        const doc = data.doc;
+        // Una tarjeta por (tipo + jugador): si te muestran el mismo doc dos
+        // veces, se reemplaza en vez de duplicarse.
+        const clave = 'doc_' + (doc.tipo || 'x') + '_' + (doc.id || '0');
+        const previa = document.getElementById(clave);
+        if (previa) previa.remove();
+
+        const card = document.createElement('div');
+        card.id = clave;
+        card.className = 'doc-card';
+        if (doc.color) card.style.borderLeftColor = doc.color;
+
+        let html = '<div class="doc-titulo">' + (doc.titulo || 'Documento') + '</div>';
+        for (const fila of (doc.filas || [])) {
+            html += '<div class="doc-fila"><span class="etiqueta">' + fila.etiqueta +
+                    '</span><span class="valor">' + fila.valor + '</span></div>';
+        }
+        card.innerHTML = html;
+        contenedor.appendChild(card);
+
+        // Tope de tarjetas: se cae la más vieja.
+        while (contenedor.children.length > MAX_TARJETAS) {
+            contenedor.firstElementChild.remove();
+        }
+
+        setTimeout(() => quitarTarjeta(card), DURACION_MS);
+    });
+</script>
+</body>
+</html>

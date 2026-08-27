@@ -1,0 +1,19 @@
+# Configuracion del servidor: NUNCA subir
+server.cfg
+*.env
+.env*
+
+# Assets del juego (modelos, texturas, audio) y recursos de terceros
+**/stream/
+*.yft
+*.ytd
+*.ydr
+*.ydd
+*.ybn
+*.ycd
+*.awc
+*.rpf
+
+# Runtime
+cache/
+*.log

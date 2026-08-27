@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>La Realeza RP</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+
+    <div class="barra-wrap">
+        <div class="estado" id="estado">Conectando...</div>
+        <div class="barra-track">
+            <div class="barra" id="barra"></div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('message', function(e) {
+            if (e.data.eventName === 'loadProgress') {
+                var pct = Math.round(e.data.loadFraction * 100);
+                document.getElementById('barra').style.width  = pct + '%';
+                document.getElementById('estado').textContent = 'Cargando... ' + pct + '%';
+            }
+            if (e.data.eventName === 'startFadeOut') {
+                document.body.style.transition = 'opacity 0.8s ease';
+                document.body.style.opacity    = '0';
+            }
+        });
+    </script>
+</body>
+</html>

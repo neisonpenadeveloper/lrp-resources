@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="hud" class="hidden">
+
+        <!-- Fila 1: estadísticas de estado -->
+        <div class="panel" id="stats-row">
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span class="val" id="val-salud">100</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                <span class="val" id="val-chaleco">0</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                <span class="val" id="val-stamina">100</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-8-15.03-8-15.03 0h15.03zM1.02 17h15v2h-15z"/></svg>
+                <span class="val" id="val-comida">100</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>
+                <span class="val" id="val-agua">100</span>
+            </div>
+        </div>
+
+        <!-- Fila 2: dinero e ID -->
+        <div class="panel" id="info-row">
+            <div class="stat">
+                <svg class="icon money-icon" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                <span class="val money-val" id="val-dinero">$0</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25S13.24 11.25 12 11.25 9.75 10.24 9.75 9 10.76 6.75 12 6.75zM17 17H7v-.75c0-2 4-3.25 5-3.25s5 1.25 5 3.25V17z"/></svg>
+                <span class="val id-val" id="val-id">ID 0</span>
+            </div>
+        </div>
+
+        <!-- Fila 3: munición (solo visible cuando armado) -->
+        <div class="panel hidden" id="ammo-row">
+            <div class="stat">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M19.5 2h-1C18.22.84 17.22 0 16 0s-2.22.84-2.5 2H8C6.9 2 6 2.9 6 4v16c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 17H9v-2h2.5v2zm0-4H9v-2h2.5v2zm0-4H9V9h2.5v2zm5.5 8h-4V4h1v5l1.5-1 1.5 1V4h1v15z"/></svg>
+                <span class="val" id="val-ammo">0</span>
+            </div>
+        </div>
+
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
